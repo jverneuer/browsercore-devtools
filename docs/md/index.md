@@ -1,12 +1,17 @@
-# Codedoc Boilerplate
+# @browsercore/devtools
 
-Modify `docs/md/index.md` to change the contents of this page. This will be your starting
-page on your GitHub Pages site.
+Developer tooling for the browsercore stack: packet inspector, TLS/HTTP/2 and
+HTTP/1.1 visualizers, profile diff, certificate inspector, JSON/HTML exporters,
+and the `network-devtools` CLI. Depends on the library but is NOT required by
+it: every tool here consumes the public API of the lower-level packages, and
+nothing here is imported by them.
 
-To get started, run `codedoc check` to see which configurations you most probably need to change,
-and get instructions on how to change them. Also don't forget to check the official docs of **CODEDOC**.
+## Install
 
-> :Buttons
-> > :Button label=Official Docs, url=https://codedoc.cc
+```bash
+npm install @browsercore/devtools
+```
 
-> :ToCPrevNext
+The full README — quick usage, the public API table, and the dependency
+version matrix — lives in the
+[GitHub repository](https://github.com/jverneuer/browsercore-devtools#readme).

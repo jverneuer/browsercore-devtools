@@ -12,7 +12,7 @@ the intended behavior lives in the types — never in tribal knowledge or hidden
 
 ## 1. Strict compiler — never relax it
 
-Every `tsconfig.json` inherits `tsconfig.base.json`, which carries:
+The repo's `tsconfig.json` carries:
 
 ```json
 {
