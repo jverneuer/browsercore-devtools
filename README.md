@@ -54,7 +54,7 @@ console.log(info.subject, info.fingerprintSha256);
 | `exportToJson()` | function | Stable, human-readable JSON (2-space indent) |
 | `exportToHtml()` | function | Render a value as a self-contained HTML document |
 | `assertNever()` | function | Exhaustiveness check for `switch` over unions |
-| `createId()` | function | Unique, branded-id generator |
+| `createId()` | function | Unique id generator (not cryptographically random) |
 | `InspectionSession` | interface | Live session: append frames, filter, visualize |
 | `PacketFrame` | interface | A single captured frame (direction, protocol, bytes) |
 | `PacketDirection` | union | `"sent" \| "received"` |
@@ -78,10 +78,9 @@ Devtools tracks the **platform-v2 stack**: a canonical `Clock` and the optional
 `Platform` / engine-injection surface defined in
 [`@browsercore/contracts`](https://github.com/jverneuer/browsercore-contracts)
 and assembled by [`browsersmith`](https://github.com/jverneuer/browsersmith),
-the composition root. The inspector still consumes the wire-facing parser
+the composition root. The inspector consumes the wire-facing parser
 exports (`parseRecordHeader` from `@browsercore/tls`, `parseFrameHeader` from
-`@browsercore/http2`); platform-v2 was a type/wiring/injection change only, so
-decoding output is unchanged.
+`@browsercore/http2`).
 
 | Package | Version |
 | --- | --- |
@@ -93,6 +92,15 @@ decoding output is unchanged.
 | `@browsercore/crypto` | 0.2.7 |
 | `@browsercore/transport` | 0.2.10 |
 | `@browsercore/fetch` | 0.2.25 |
+
+## CLI
+
+The package declares a `network-devtools` bin with commands `inspect`, `tls`,
+`http2`, `diff`, `cert`, and `bench`. The command implementations in `src/cli.ts`
+are complete and tested, and the benchmark suites are vendored into `src/bench/`
+rather than imported from `@browsercore/testing`. The published bin itself does
+not dispatch: running `network-devtools <command>` prints nothing and exits
+without doing work (tracked in [#40](https://github.com/jverneuer/browsercore-devtools/issues/40)).
 
 ## Contributing
 
