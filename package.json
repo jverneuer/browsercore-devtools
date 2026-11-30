@@ -1,6 +1,6 @@
 {
     "name": "@browsercore/devtools",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "description": "Developer tooling \u2014 packet inspector, TLS/HTTP2 visualizer, profile diff, certificate inspector, benchmark CLI.",
     "repository": {
         "type": "git",
@@ -54,13 +54,13 @@
         "node": ">=26.0.0"
     },
     "dependencies": {
-        "@browsercore/cookies": "0.2.3",
+        "@browsercore/cookies": "0.2.4",
         "@browsercore/crypto": "0.2.9",
-        "@browsercore/fetch": "0.2.33",
-        "@browsercore/http1": "0.2.9",
-        "@browsercore/http2": "0.2.19",
+        "@browsercore/fetch": "0.2.36",
+        "@browsercore/http1": "0.2.11",
+        "@browsercore/http2": "0.2.21",
         "@browsercore/profiles": "0.2.8",
-        "@browsercore/tls": "^0.4.27",
-        "@browsercore/transport": "0.2.12"
+        "@browsercore/tls": "^0.4.29",
+        "@browsercore/transport": "0.2.14"
     }
 }

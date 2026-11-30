@@ -84,14 +84,14 @@ exports (`parseRecordHeader` from `@browsercore/tls`, `parseFrameHeader` from
 
 | Package | Version |
 | --- | --- |
-| `@browsercore/tls` | ^0.4.27 |
-| `@browsercore/http2` | 0.2.19 |
-| `@browsercore/http1` | 0.2.9 |
+| `@browsercore/tls` | ^0.4.29 |
+| `@browsercore/http2` | 0.2.21 |
+| `@browsercore/http1` | 0.2.11 |
 | `@browsercore/profiles` | 0.2.8 |
-| `@browsercore/cookies` | 0.2.3 |
+| `@browsercore/cookies` | 0.2.4 |
 | `@browsercore/crypto` | 0.2.9 |
-| `@browsercore/transport` | 0.2.12 |
-| `@browsercore/fetch` | 0.2.33 |
+| `@browsercore/transport` | 0.2.14 |
+| `@browsercore/fetch` | 0.2.36 |
 
 ## CLI
 
