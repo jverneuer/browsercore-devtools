@@ -17,6 +17,9 @@ npm install @browsercore/devtools
 
 ## Quick usage
 
+`clientHello` and `pemBytes` are `Uint8Array`s you supply: `clientHello` is a captured TLS ClientHello record, `pemBytes`
+is a PEM or DER encoded X.509 certificate.
+
 ```ts
 import {
     createInspectorSession,

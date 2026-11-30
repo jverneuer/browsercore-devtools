@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Please **do not report security vulnerabilities through public GitHub issues**.
+Please do not report security vulnerabilities through public GitHub issues.
 
 Use GitHub's private vulnerability reporting instead:
 
