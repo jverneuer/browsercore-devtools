@@ -12,6 +12,6 @@ nothing here is imported by them.
 npm install @browsercore/devtools
 ```
 
-The full README — quick usage, the public API table, and the dependency
-version matrix — lives in the
+The full README (quick usage, the public API table, and the dependency
+version matrix) lives in the
 [GitHub repository](https://github.com/jverneuer/browsercore-devtools#readme).

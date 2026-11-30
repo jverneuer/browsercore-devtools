@@ -17,6 +17,9 @@ npm install @browsercore/devtools
 
 ## Quick usage
 
+`clientHello` and `pemBytes` are `Uint8Array`s you supply: `clientHello` is a captured TLS ClientHello record, `pemBytes`
+is a PEM or DER encoded X.509 certificate.
+
 ```ts
 import {
     createInspectorSession,
@@ -71,7 +74,6 @@ console.log(info.subject, info.fingerprintSha256);
 | `Http2DecodeError` | class | HTTP/2 frame could not be decoded |
 | `ProfileDiffError` | class | Profile diff could not be computed |
 
-
 ## Stack versions
 
 Devtools tracks the **platform-v2 stack**: a canonical `Clock` and the optional
@@ -104,7 +106,7 @@ without doing work (tracked in [#40](https://github.com/jverneuer/browsercore-de
 
 ## Contributing
 
-Contributions are welcome: bug reports, reproductions, docs and code alike. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). First timer? Check the [`good first issue`](https://github.com/jverneuer/browsercore-devtools/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. Security issues: [SECURITY.md](SECURITY.md), never a public issue.
+Contributions are welcome: bug reports, reproductions, docs and code alike. Start with [CONTRIBUTING.md](CONTRIBUTING.md); the full guide lives in the [browsersmith repo](https://github.com/jverneuer/browsersmith/blob/main/CONTRIBUTING.md). For a first task, check the [`good first issue`](https://github.com/jverneuer/browsercore-devtools/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) label. Security issues: [SECURITY.md](SECURITY.md), never a public issue.
 
 ## License
 
@@ -113,6 +115,6 @@ MIT
 
 <div align="center">
 
-🦄 You inspected all the way down to the bottom of the README. Reward: a unicorn, and an amazing day. That's what the protocol says.
+You inspected all the way down to the bottom of the README. Reward: a unicorn, and an amazing day. That's what the protocol says.
 
 </div>
