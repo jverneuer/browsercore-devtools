@@ -1,5 +1,7 @@
-import { describe, expect, it } from "vitest";
-import { dispatch } from "../src/cli.js";
+import { describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { dispatch, dispatchIfEntryPoint, writeStdoutLine } from "../src/cli.js";
 import { ProfileDiffError } from "../src/errors.js";
 
 describe("dispatch — default write sink and error propagation", () => {
@@ -32,6 +34,53 @@ describe("dispatch — unknown command surface", () => {
         } catch (err) {
             expect((err as Error).message).toContain("totally-unknown");
             expect((err as Error).message).toMatch(/Unknown command/u);
+        }
+    });
+});
+
+describe("dispatchIfEntryPoint — bin wiring", () => {
+    it("carries a node shebang so the published bin is executable directly", () => {
+        // The shebang is consumed by the OS when dist/cli.js is executed; no
+        // in-process behavior can observe it, so pin the first line here.
+        const source = readFileSync(new URL("../src/cli.ts", import.meta.url), "utf8");
+        expect(source.split("\n", 1)[0]).toBe("#!/usr/bin/env node");
+    });
+
+    it("does nothing when argv carries no script path", () => {
+        const lines: string[] = [];
+        const ran = dispatchIfEntryPoint("file:///pkg/dist/cli.js", ["node"], (line) => lines.push(line));
+        expect(ran).toBe(false);
+        expect(lines).toEqual([]);
+    });
+
+    it("does nothing when another module is the entry point", () => {
+        const lines: string[] = [];
+        const ran = dispatchIfEntryPoint(
+            "file:///pkg/dist/cli.js",
+            ["node", "/pkg/dist/index.js", "--help"],
+            (line) => lines.push(line),
+        );
+        expect(ran).toBe(false);
+        expect(lines).toEqual([]);
+    });
+
+    it("dispatches process.argv into the command table when this module is the entry", () => {
+        const lines: string[] = [];
+        const entryPath = "/pkg/dist/cli.js";
+        const ran = dispatchIfEntryPoint(pathToFileURL(entryPath).href, ["node", entryPath, "--help"], (line) =>
+            lines.push(line),
+        );
+        expect(ran).toBe(true);
+        expect(lines.some((line) => line.includes("Usage:"))).toBe(true);
+    });
+
+    it("writes each line newline-terminated to stdout", () => {
+        const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+        try {
+            writeStdoutLine("hello");
+            expect(write).toHaveBeenCalledWith("hello\n");
+        } finally {
+            write.mockRestore();
         }
     });
 });
