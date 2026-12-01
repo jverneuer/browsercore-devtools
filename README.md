@@ -57,7 +57,7 @@ console.log(info.subject, info.fingerprintSha256);
 | `exportToJson()` | function | Stable, human-readable JSON (2-space indent) |
 | `exportToHtml()` | function | Render a value as a self-contained HTML document |
 | `assertNever()` | function | Exhaustiveness check for `switch` over unions |
-| `createId()` | function | Unique id generator (not cryptographically random) |
+| `createId()` | function | Unique id generator (crypto-random 64-bit tail) |
 | `InspectionSession` | interface | Live session: append frames, filter, visualize |
 | `PacketFrame` | interface | A single captured frame (direction, protocol, bytes) |
 | `PacketDirection` | union | `"sent" \| "received"` |
@@ -97,12 +97,28 @@ exports (`parseRecordHeader` from `@browsercore/tls`, `parseFrameHeader` from
 
 ## CLI
 
-The package declares a `network-devtools` bin with commands `inspect`, `tls`,
-`http2`, `diff`, `cert`, and `bench`. The command implementations in `src/cli.ts`
-are complete and tested, and the benchmark suites are vendored into `src/bench/`
-rather than imported from `@browsercore/testing`. The published bin itself does
-not dispatch: running `network-devtools <command>` prints nothing and exits
-without doing work (tracked in [#40](https://github.com/jverneuer/browsercore-devtools/issues/40)).
+Installing the package exposes a `network-devtools` command. It is a read-only,
+diagnostic surface over the same helpers as the public API: summarize capture
+files, render TLS/HTTP traces, diff browser profiles, inspect certificates, and
+run local protocol benchmarks. Nothing here drives a browser or mutates data.
+
+```sh
+npm install -g @browsercore/devtools
+
+network-devtools --help
+network-devtools inspect capture.bin          # frame and byte summary of a capture file
+network-devtools tls client_hello.bin         # ASCII trace of a TLS handshake capture
+network-devtools http2 settings.bin           # ASCII trace of an HTTP/2 session capture
+network-devtools diff chrome-140 firefox-135  # field-by-field profile diff
+network-devtools cert certificate.pem         # subject, issuer, validity, SAN, fingerprint
+network-devtools bench                        # both protocol benchmark suites
+network-devtools bench --tls -n 100           # one suite, 100 iterations per measurement
+```
+
+Unknown commands and malformed bench flags throw and exit non-zero. A command
+invoked without its required path prints a short usage hint. The benchmark
+suites read the golden captures vendored under `src/bench/captures/` (copied
+into `dist/` at build time), so they need no network or live browser.
 
 ## Contributing
 

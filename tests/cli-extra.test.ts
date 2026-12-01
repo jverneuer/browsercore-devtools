@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { dispatch } from "../src/cli.js";
+import { describe, expect, it, vi } from "vitest";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { dispatch, dispatchIfEntryPoint, writeStdoutLine } from "../src/cli.js";
 import { ProfileDiffError } from "../src/errors.js";
 
 describe("dispatch — default write sink and error propagation", () => {
@@ -32,6 +36,74 @@ describe("dispatch — unknown command surface", () => {
         } catch (err) {
             expect((err as Error).message).toContain("totally-unknown");
             expect((err as Error).message).toMatch(/Unknown command/u);
+        }
+    });
+});
+
+describe("dispatchIfEntryPoint — bin wiring", () => {
+    it("carries a node shebang so the published bin is executable directly", () => {
+        // The shebang is consumed by the OS when dist/cli.js is executed; no
+        // in-process behavior can observe it, so pin the first line here.
+        const source = readFileSync(new URL("../src/cli.ts", import.meta.url), "utf8");
+        expect(source.split("\n", 1)[0]).toBe("#!/usr/bin/env node");
+    });
+
+    it("does nothing when argv carries no script path", () => {
+        const lines: string[] = [];
+        const ran = dispatchIfEntryPoint("file:///pkg/dist/cli.js", ["node"], (line) => lines.push(line));
+        expect(ran).toBe(false);
+        expect(lines).toEqual([]);
+    });
+
+    it("does nothing when another module is the entry point", () => {
+        const lines: string[] = [];
+        const ran = dispatchIfEntryPoint(
+            "file:///pkg/dist/cli.js",
+            ["node", "/pkg/dist/index.js", "--help"],
+            (line) => lines.push(line),
+        );
+        expect(ran).toBe(false);
+        expect(lines).toEqual([]);
+    });
+
+    it("dispatches process.argv into the command table when this module is the entry", () => {
+        const lines: string[] = [];
+        const entryPath = "/pkg/dist/cli.js";
+        const ran = dispatchIfEntryPoint(pathToFileURL(entryPath).href, ["node", entryPath, "--help"], (line) =>
+            lines.push(line),
+        );
+        expect(ran).toBe(true);
+        expect(lines.some((line) => line.includes("Usage:"))).toBe(true);
+    });
+
+    it("dispatches when the entry path reaches this module through a symlink", () => {
+        // npm's global bin shims are symlinks to dist/cli.js, so argv[1] is the
+        // shim while import.meta.url is the real module path.
+        const dir = mkdtempSync(join(tmpdir(), "devtools-cli-symlink-"));
+        try {
+            const target = join(dir, "cli.js");
+            const link = join(dir, "network-devtools");
+            writeFileSync(target, "// target\n");
+            symlinkSync(target, link);
+            // Node resolves the main module to its real path, and tmpdir() may
+            // itself sit behind a symlinked ancestor.
+            const moduleUrl = pathToFileURL(realpathSync(target)).href;
+            const lines: string[] = [];
+            const ran = dispatchIfEntryPoint(moduleUrl, ["node", link, "--help"], (line) => lines.push(line));
+            expect(ran).toBe(true);
+            expect(lines.some((line) => line.includes("Usage:"))).toBe(true);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
+    });
+
+    it("writes each line newline-terminated to stdout", () => {
+        const write = vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+        try {
+            writeStdoutLine("hello");
+            expect(write).toHaveBeenCalledWith("hello\n");
+        } finally {
+            write.mockRestore();
         }
     });
 });

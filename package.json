@@ -1,6 +1,6 @@
 {
     "name": "@browsercore/devtools",
-    "version": "0.2.8",
+    "version": "0.2.9",
     "description": "Developer tooling \u2014 packet inspector, TLS/HTTP2 visualizer, profile diff, certificate inspector, benchmark CLI.",
     "repository": {
         "type": "git",

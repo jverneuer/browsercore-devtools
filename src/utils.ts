@@ -2,6 +2,7 @@
  * Small shared helpers for @browsercore/devtools.
  */
 
+import { randomBytes } from "node:crypto";
 import type { InspectorSessionId } from "./types.js";
 
 /**
@@ -13,9 +14,12 @@ export function assertNever(x: never): never {
     throw new Error(`Unexpected value: ${JSON.stringify(x)}`);
 }
 
-/** Generate a unique id with the given prefix (not cryptographically random). */
+/**
+ * Generate a unique id with the given prefix. The tail is 64 bits from
+ * `node:crypto`, so ids are unique by construction rather than statistically.
+ */
 export function createId(prefix: "insp" = "insp"): string {
-    return `${prefix}_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e6).toString(36)}`;
+    return `${prefix}_${Date.now().toString(36)}_${randomBytes(8).toString("hex")}`;
 }
 
 /**

@@ -1,12 +1,15 @@
+#!/usr/bin/env node
 /**
  * CLI entry point — `network-devtools <command>`.
  *
  * Dispatch on the first positional, print help when invoked with no args.
- * Capture files are read synchronously via `readFileSync`; `process.argv` /
- * `process.stdout` are not touched at module scope so dispatch stays testable.
+ * Capture files are read synchronously via `readFileSync`. The process entry
+ * hook runs only when this file is the executed module, so importing it in
+ * tests has no side effects.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 import { createInspectorSession } from "./inspector/inspector.js";
 import { visualizeTlsHandshake, visualizeHttp2Stream } from "./visualizer/visualizer.js";
 import { diffProfiles } from "./diff/profileDiff.js";
@@ -224,3 +227,48 @@ export function dispatch(
             throw new CliError(`Unknown command '${command}' — see 'network-devtools --help'`);
     }
 }
+
+/** Write one output line to stdout; the process entry hook's sink. */
+export function writeStdoutLine(line: string): void {
+    process.stdout.write(`${line}\n`);
+}
+
+/**
+ * Dispatch argv only when this module is the process entry point, so importing
+ * `cli.js` from tests or another package stays side-effect free. Returns whether
+ * the dispatch ran; both outcomes are part of the guard's contract.
+ */
+export function dispatchIfEntryPoint(
+    moduleUrl: string,
+    argv: ReadonlyArray<string>,
+    write: (line: string) => void,
+): boolean {
+    const entryPath = argv[1];
+    if (entryPath === undefined) {
+        return false;
+    }
+
+    // Raw equality covers a directly executed cli.js and --preserve-symlinks-main.
+    if (moduleUrl === pathToFileURL(entryPath).href) {
+        dispatch(argv, write);
+        return true;
+    }
+
+    let realEntryUrl: string | undefined;
+    try {
+        realEntryUrl = pathToFileURL(realpathSync(entryPath)).href;
+    } catch {
+        // A synthetic or removed entry path cannot identify this module.
+    }
+
+    // npm's global bin shims are symlinks: argv[1] names the shim while
+    // import.meta.url is the real module path.
+    if (realEntryUrl === undefined || moduleUrl !== realEntryUrl) {
+        return false;
+    }
+
+    dispatch(argv, write);
+    return true;
+}
+
+dispatchIfEntryPoint(import.meta.url, process.argv, writeStdoutLine);
