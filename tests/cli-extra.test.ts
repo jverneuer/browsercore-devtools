@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { dispatch, dispatchIfEntryPoint, writeStdoutLine } from "../src/cli.js";
 import { ProfileDiffError } from "../src/errors.js";
@@ -72,6 +74,27 @@ describe("dispatchIfEntryPoint — bin wiring", () => {
         );
         expect(ran).toBe(true);
         expect(lines.some((line) => line.includes("Usage:"))).toBe(true);
+    });
+
+    it("dispatches when the entry path reaches this module through a symlink", () => {
+        // npm's global bin shims are symlinks to dist/cli.js, so argv[1] is the
+        // shim while import.meta.url is the real module path.
+        const dir = mkdtempSync(join(tmpdir(), "devtools-cli-symlink-"));
+        try {
+            const target = join(dir, "cli.js");
+            const link = join(dir, "network-devtools");
+            writeFileSync(target, "// target\n");
+            symlinkSync(target, link);
+            // Node resolves the main module to its real path, and tmpdir() may
+            // itself sit behind a symlinked ancestor.
+            const moduleUrl = pathToFileURL(realpathSync(target)).href;
+            const lines: string[] = [];
+            const ran = dispatchIfEntryPoint(moduleUrl, ["node", link, "--help"], (line) => lines.push(line));
+            expect(ran).toBe(true);
+            expect(lines.some((line) => line.includes("Usage:"))).toBe(true);
+        } finally {
+            rmSync(dir, { recursive: true, force: true });
+        }
     });
 
     it("writes each line newline-terminated to stdout", () => {

@@ -8,7 +8,7 @@
  * tests has no side effects.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { createInspectorSession } from "./inspector/inspector.js";
 import { visualizeTlsHandshake, visualizeHttp2Stream } from "./visualizer/visualizer.js";
@@ -244,9 +244,29 @@ export function dispatchIfEntryPoint(
     write: (line: string) => void,
 ): boolean {
     const entryPath = argv[1];
-    if (entryPath === undefined || moduleUrl !== pathToFileURL(entryPath).href) {
+    if (entryPath === undefined) {
         return false;
     }
+
+    // Raw equality covers a directly executed cli.js and --preserve-symlinks-main.
+    if (moduleUrl === pathToFileURL(entryPath).href) {
+        dispatch(argv, write);
+        return true;
+    }
+
+    let realEntryUrl: string | undefined;
+    try {
+        realEntryUrl = pathToFileURL(realpathSync(entryPath)).href;
+    } catch {
+        // A synthetic or removed entry path cannot identify this module.
+    }
+
+    // npm's global bin shims are symlinks: argv[1] names the shim while
+    // import.meta.url is the real module path.
+    if (realEntryUrl === undefined || moduleUrl !== realEntryUrl) {
+        return false;
+    }
+
     dispatch(argv, write);
     return true;
 }
