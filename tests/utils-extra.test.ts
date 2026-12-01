@@ -50,9 +50,19 @@ describe("createId", () => {
         expect(id.split("_").length).toBe(3);
     });
 
+    it("draws the id tail from a 64-bit crypto source", () => {
+        const tail = createId().split("_")[2];
+        // Hex-encoded 8 bytes. The old Math.random()*1e6 tail was base-36 and
+        // capped below 2^20, so this shape only holds for a 64-bit draw.
+        expect(tail).toMatch(/^[0-9a-f]{16}$/u);
+    });
+
     it("yields distinct random tails across rapid successive calls", () => {
-        const ids = Array.from({ length: 100 }, () => createId());
-        expect(new Set(ids).size).toBe(100);
+        // A 64-bit tail puts the birthday collision probability for 10_000 calls
+        // at roughly n^2 / 2^65, below 10^-11, so this cannot flake; a
+        // Math.random()*1e6 tail (~21 bits) collides with near certainty here.
+        const ids = Array.from({ length: 10_000 }, () => createId());
+        expect(new Set(ids).size).toBe(10_000);
     });
 });
 

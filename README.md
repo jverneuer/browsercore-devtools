@@ -57,7 +57,7 @@ console.log(info.subject, info.fingerprintSha256);
 | `exportToJson()` | function | Stable, human-readable JSON (2-space indent) |
 | `exportToHtml()` | function | Render a value as a self-contained HTML document |
 | `assertNever()` | function | Exhaustiveness check for `switch` over unions |
-| `createId()` | function | Unique id generator (not cryptographically random) |
+| `createId()` | function | Unique id generator (crypto-random 64-bit tail) |
 | `InspectionSession` | interface | Live session: append frames, filter, visualize |
 | `PacketFrame` | interface | A single captured frame (direction, protocol, bytes) |
 | `PacketDirection` | union | `"sent" \| "received"` |
