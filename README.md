@@ -93,7 +93,7 @@ exports (`parseRecordHeader` from `@browsercore/tls`, `parseFrameHeader` from
 | `@browsercore/cookies` | 0.2.4 |
 | `@browsercore/crypto` | 0.2.9 |
 | `@browsercore/transport` | 0.2.14 |
-| `@browsercore/fetch` | 0.5.3 |
+| `@browsercore/fetch` | 0.5.4 |
 
 ## CLI
 
